@@ -1,4 +1,5 @@
-import { createSignal, For, onSettled } from "solid-js";
+import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
+import { Portal } from "@solidjs/web";
 import { getKey, KEYS } from "../libs/keyCodes";
 import { createVirtualList } from "../libs/virtualList";
 import { redBg, showAll } from "../store";
@@ -12,20 +13,63 @@ export default function Swimlane(params: SwimlaneParams) {
     // oxlint-disable-next-line no-unassigned-vars
     let parentRef: HTMLDivElement | undefined;
     const [parentSize, setParentSize] = createSignal(0);
-    const { list, listSizePixel, startPosition, isFocused } = createVirtualList({
+    const [expanded, setExpanded] = createSignal(false);
+    const [holdMessage, setHoldMessage] = createSignal('');
+    const { list, listSizePixel, startPosition, isFocused, focusedIndex } = createVirtualList({
         focused: () => params.focused,
         parentSize,
         sizeOfItem: () => 150,
         overscan: 5,
         paddingStart: 50,
         paddingEnd: 50,
-        isNext: (event: KeyboardEvent) => getKey(event) === KEYS.RIGHT,
-        isPrevious: (event: KeyboardEvent) => getKey(event) === KEYS.LEFT,
+        // Navigation is locked while the big image is open.
+        isNext: (event: KeyboardEvent) => !expanded() && getKey(event) === KEYS.RIGHT,
+        isPrevious: (event: KeyboardEvent) => !expanded() && getKey(event) === KEYS.LEFT,
+        onKeyDown: (event: KeyboardEvent) => {
+            // Enter is handled on release (onKeyTap) so a hold doesn't open the image.
+            if (getKey(event) === KEYS.SELECT) return true;
+            return expanded(); // swallow every other key while the big image is open
+        },
+        onKeyTap: (event: KeyboardEvent) => {
+            if (getKey(event) !== KEYS.SELECT) return false;
+            setExpanded((open) => !open);
+            return true;
+        },
+        onLongPress: (event: KeyboardEvent) => {
+            if (getKey(event) !== KEYS.SELECT) return false;
+            setHoldMessage('Press and hold Enter');
+            return true;
+        },
+        onLongPressEnd: (event: KeyboardEvent) => {
+            if (getKey(event) === KEYS.SELECT) setHoldMessage('Released Enter');
+        },
         startIndex: 0,
         circular: true,
         fixedFocus: false,
         totalItems: 1000,
     });
+
+    // Hide the hold message shortly after Enter is released.
+    createEffect(
+        () => holdMessage(),
+        (message) => {
+            if (message === 'Released Enter') {
+                const timer = setTimeout(() => setHoldMessage(''), 1500);
+                return () => clearTimeout(timer);
+            }
+        }
+    );
+
+    // Close the big image if this row loses focus.
+    createEffect(
+        () => params.focused,
+        (focused) => {
+            if (!focused) {
+                setExpanded(false);
+                setHoldMessage('');
+            }
+        }
+    );
 
     const getIsFocused = (index: number) => params.focused && isFocused(index);
 
@@ -44,6 +88,20 @@ export default function Swimlane(params: SwimlaneParams) {
                     }
                 </For>
             </div>
+            {/* Portal: the row's translate3d would otherwise trap `position: fixed`. */}
+            <Show when={params.focused && (expanded() || holdMessage() !== '')}>
+                <Portal>
+                    <div class="fixed inset-0 z-20 flex flex-col justify-center items-center gap-4 bg-black/70">
+                        <Show when={expanded()}>
+                            <img src={`https://picsum.photos/seed/${params.index}${focusedIndex()}/800`} alt={`r${params.index}c${focusedIndex()}`} class="max-h-[70vh] max-w-[80vw] border-4 border-white bg-gray-500" />
+                            <span class="text-white">Press Enter to close</span>
+                        </Show>
+                        <Show when={holdMessage() !== ''}>
+                            <span class="rounded-sm bg-white px-4 py-2 font-bold">{holdMessage()}</span>
+                        </Show>
+                    </div>
+                </Portal>
+            </Show>
         </div>
     );
 }

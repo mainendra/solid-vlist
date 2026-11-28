@@ -33,6 +33,13 @@ const App: Component = () => {
             }
             return false;
         },
+        onLongPress: (event: KeyboardEvent) => {
+            setKeyCode(`Hold ${event.code}`);
+            return true;
+        },
+        onLongPressEnd: (event: KeyboardEvent) => {
+            setKeyCode(`Released ${event.code}`);
+        },
         startIndex: 0,
         circular: true,
         fixedFocus: false,

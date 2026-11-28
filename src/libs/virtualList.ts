@@ -14,6 +14,9 @@ interface VirtualListParams {
     isNext?: (event: KeyboardEvent) => boolean;
     isPrevious?: (event: KeyboardEvent) => boolean;
     onKeyDown?: (event: KeyboardEvent) => boolean;
+    onLongPress?: (event: KeyboardEvent) => boolean | void;
+    onLongPressEnd?: (event: KeyboardEvent) => void;
+    onKeyTap?: (event: KeyboardEvent) => boolean | void;
     focused?: Accessor<boolean>;
 }
 
@@ -148,7 +151,7 @@ export function createVirtualList(params: VirtualListParams): VirtualList {
         return params.onKeyDown?.(event) ?? false;
     };
 
-    createKeyNav({ onKeyDown, focused: params.focused });
+    createKeyNav({ onKeyDown, onLongPress: params.onLongPress, onLongPressEnd: params.onLongPressEnd, onKeyTap: params.onKeyTap, focused: params.focused });
 
     // Keyed selection: a store map holding only the focused index, derived from
     // `position()`. Each row reads its own key via `isFocused(index)`, so a move

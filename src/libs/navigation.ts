@@ -1,5 +1,5 @@
 import { Accessor, createEffect, createSignal } from "solid-js";
-import { subscribeKeyDown } from "./keyListener";
+import { subscribeKeyDown, subscribeLongPress } from "./keyListener";
 
 export interface NavProps {
     start: number,
@@ -57,6 +57,9 @@ export function createNav({ start, end, current, circular }: NavProps): NavContr
 
 interface KeyNavParams {
     onKeyDown: (event: KeyboardEvent) => boolean;
+    onLongPress?: (event: KeyboardEvent) => boolean | void; // hold start
+    onLongPressEnd?: (event: KeyboardEvent) => void;        // hold end
+    onKeyTap?: (event: KeyboardEvent) => boolean | void;    // short press, released before a hold starts
     focused?: Accessor<boolean>;
 }
 export function createKeyNav(params: KeyNavParams) {
@@ -64,7 +67,18 @@ export function createKeyNav(params: KeyNavParams) {
         () => params.focused?.() ?? true,
         (focused) => {
             if (focused) {
-                return subscribeKeyDown(params.onKeyDown);
+                const unsubscribeKeyDown = subscribeKeyDown(params.onKeyDown);
+                const unsubscribeLongPress = params.onLongPress || params.onLongPressEnd || params.onKeyTap
+                    ? subscribeLongPress({
+                        onStart: (event) => params.onLongPress?.(event),
+                        onEnd: (event) => params.onLongPressEnd?.(event),
+                        onTap: (event) => params.onKeyTap?.(event),
+                    })
+                    : undefined;
+                return () => {
+                    unsubscribeKeyDown();
+                    unsubscribeLongPress?.();
+                };
             }
         }
     );
