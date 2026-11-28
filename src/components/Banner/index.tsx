@@ -10,6 +10,7 @@ interface BannerParams {
 }
 
 export default function Banner(params: BannerParams) {
+    // oxlint-disable-next-line no-unassigned-vars
     let parentRef: HTMLDivElement | undefined;
     const [parentSize, setParentSize] = createSignal(0);
     const itemSize = () => parentSize() / 5;
@@ -33,20 +34,20 @@ export default function Banner(params: BannerParams) {
     onSettled(() => { setParentSize(parentRef?.offsetWidth ?? 0); });
 
     return (
-        <div ref={parentRef} class="h-[300px] mx-20 overflow-hidden">
+        <div ref={parentRef} class="h-75 mx-20 overflow-hidden">
             <div class="relative flex h-full w-full border-2 border-solid border-blue-500">
                 <For each={list()}>
                     {
                         (item) =>
                             item.index === 3 ?
-                            <div class="h-[300px] flex justify-center items-center" style={{width: `${itemSize()}px`}}>
+                            <div class="h-75 flex justify-center items-center" style={{width: `${itemSize()}px`}}>
                                 <ChildBanner index={item.index} focused={getIsFocused(item.index)} width={itemSize()} />
                             </div> :
                             item.index === 1 ?
-                            <div class="h-[300px] flex justify-center items-center" style={{width: `${itemSize()}px`}}>
+                            <div class="h-75 flex justify-center items-center" style={{width: `${itemSize()}px`}}>
                                 <SquareBanner index={item.index} focused={getIsFocused(item.index)} width={itemSize()} />
                             </div> :
-                            <div class="h-[300px] flex justify-center items-center" style={{width: `${itemSize()}px`}}>
+                            <div class="h-75 flex justify-center items-center" style={{width: `${itemSize()}px`}}>
                                 <span class={["text-4xl transition-all", {'text-red-500 font-bold scale-125': getIsFocused(item.index)}]}>{item.index}</span>
                             </div>
                     }

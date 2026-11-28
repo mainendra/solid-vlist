@@ -9,6 +9,7 @@ interface MiniChildBannerParams {
 }
 
 export default function MiniChildBanner(params: MiniChildBannerParams) {
+    // oxlint-disable-next-line no-unassigned-vars
     let parentRef: HTMLDivElement | undefined;
     const [parentSize, setParentSize] = createSignal(0);
     const itemSize = () => parentSize() / 5;

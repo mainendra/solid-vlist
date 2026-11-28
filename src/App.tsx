@@ -9,6 +9,7 @@ const DELAY_MS = 2000;
 
 // main component
 const App: Component = () => {
+    // oxlint-disable-next-line no-unassigned-vars
     let parentRef: HTMLDivElement | undefined;
     const [parentSize, setParentSize] = createSignal(0);
     const [keyCode, setKeyCode] = createSignal<string>('');
@@ -55,7 +56,7 @@ const App: Component = () => {
     return (
         <div class="relative h-screen w-screen py-20 bg-white">
             <Show when={keyCode() !== ''}>
-                <div class="absolute top-[100px] left-[100px] h-[100px] w-[200px] bg-white border-2 rounded-sm flex justify-center items-center z-10">{keyCode()}</div>
+                <div class="absolute top-25 left-25 h-25 w-50 bg-white border-2 rounded-sm flex justify-center items-center z-10">{keyCode()}</div>
             </Show>
             <div ref={parentRef} class="h-full w-full overflow-hidden">
                 <div style={{ height: `${listSizePixel()}px`, transform: `translate3d(0, ${-startPosition()}px, 0)` }} class="relative flex flex-col transition-all">

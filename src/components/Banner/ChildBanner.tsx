@@ -10,6 +10,7 @@ interface ChildBannerParams {
 }
 
 export default function ChildBanner(params: ChildBannerParams) {
+    // oxlint-disable-next-line no-unassigned-vars
     let parentRef: HTMLDivElement | undefined;
     const [parentSize, setParentSize] = createSignal(0);
     const itemSize = () => parentSize() / 5;
