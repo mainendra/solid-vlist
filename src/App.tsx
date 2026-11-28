@@ -13,6 +13,8 @@ const App: Component = () => {
     let parentRef: HTMLDivElement | undefined;
     const [parentSize, setParentSize] = createSignal(0);
     const [keyCode, setKeyCode] = createSignal<string>('');
+    // Key currently being held; its repeat keydowns must not overwrite the "Hold" message.
+    let heldCode = '';
     const { list, listSizePixel, startPosition, isFocused } = createVirtualList({
         parentSize,
         sizeOfItem: (index) => index % 5 === 0 ? 300 : 150,
@@ -28,16 +30,18 @@ const App: Component = () => {
             } else if (getKey(event) === KEYS.A) {
                 setShowAll(showAll => !showAll);
                 return true;
-            } else {
+            } else if (event.code !== heldCode) {
                 setKeyCode(event.code);
             }
             return false;
         },
         onLongPress: (event: KeyboardEvent) => {
+            heldCode = event.code;
             setKeyCode(`Hold ${event.code}`);
             return true;
         },
         onLongPressEnd: (event: KeyboardEvent) => {
+            if (event.code === heldCode) heldCode = '';
             setKeyCode(`Released ${event.code}`);
         },
         startIndex: 0,
