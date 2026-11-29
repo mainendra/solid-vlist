@@ -8,7 +8,8 @@ const Detail = () => {
     const navigate = useNavigate();
     createKeyNav({
         onKeyDown: (event) => {
-            if (getKey(event) === KEYS.BACK) {
+            const key = getKey(event);
+            if (key === KEYS.BACK || event.code === "Enter") {
                 navigate(-1);
                 return true;
             }
@@ -19,7 +20,7 @@ const Detail = () => {
     return (
         <div class="absolute inset-0 z-20 bg-white flex flex-col justify-center items-center gap-4">
             <h1 class="text-4xl font-bold">Item {params.id}</h1>
-            <p class="text-xl">Press Esc / Backspace to go back</p>
+            <p class="text-xl">Press Enter / Esc / Backspace to go back</p>
         </div>
     );
 };
