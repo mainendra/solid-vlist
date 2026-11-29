@@ -1,7 +1,7 @@
 import { createRouter, hashHistory } from "@solidjs/router";
 import App from "./App";
 import Detail from "./components/Detail";
-import { subscribeTTSToggle } from "./libs/tts";
+import { subscribeTTSToggle } from "./libs/ttsToggle";
 import { onSettled } from "solid-js";
 
 // Hash history needs no server config and works on TV webviews that load the app from a fixed URL.
