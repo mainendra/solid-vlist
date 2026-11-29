@@ -3,6 +3,7 @@ import { Portal } from "@solidjs/web";
 import { getKey, KEYS } from "../libs/keyCodes";
 import { createVirtualList } from "../libs/virtualList";
 import { redBg, showAll } from "../store";
+import { interruptAndSpeak, speakDebounced } from "../libs/tts";
 
 interface SwimlaneParams {
     index: number;
@@ -57,6 +58,23 @@ export default function Swimlane(params: SwimlaneParams) {
                 const timer = setTimeout(() => setHoldMessage(''), 1500);
                 return () => clearTimeout(timer);
             }
+        }
+    );
+
+    // Read out the focused item whenever focus lands on or moves within this row.
+    createEffect(
+        () => params.focused ? `Row ${params.index + 1}, item ${focusedIndex() + 1}` : undefined,
+        (text) => {
+            if (text !== undefined) speakDebounced([text]);
+        }
+    );
+
+    // Announce the big image opening and closing.
+    createEffect(
+        () => expanded(),
+        (open, wasOpen) => {
+            if (open) interruptAndSpeak(['Image expanded. Press Enter to close']);
+            else if (wasOpen) interruptAndSpeak(['Image closed']);
         }
     );
 

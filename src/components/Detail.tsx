@@ -1,6 +1,8 @@
 import { useNavigate, useParams } from "@solidjs/router";
 import { getKey, KEYS } from "../libs/keyCodes";
 import { createKeyNav } from "../libs/navigation";
+import { interruptAndSpeak } from "../libs/tts";
+import { onSettled } from "solid-js";
 
 // Example route page: `/item/:id`. BACK returns to the list with its focus intact.
 const Detail = () => {
@@ -15,6 +17,10 @@ const Detail = () => {
             }
             return false;
         },
+    });
+
+    onSettled(() => {
+        interruptAndSpeak([`Item ${params.id}. Press Enter to go back`]);
     });
 
     return (

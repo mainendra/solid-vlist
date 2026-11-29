@@ -7,6 +7,7 @@ export enum KEYS {
     A,
     SELECT,
     BACK,
+    T,
 };
 
 const KeyCodes: {[key: string]: KEYS} = {
@@ -29,6 +30,7 @@ const KeyCodes: {[key: string]: KEYS} = {
     "KEYCODE_BACK": KEYS.BACK,
     "KeyM": KEYS.M,
     "KeyA": KEYS.A,
+    "KeyT": KEYS.T,
 };
 
 export function getKey(event: KeyboardEvent): KEYS {

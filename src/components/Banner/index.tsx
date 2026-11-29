@@ -1,6 +1,8 @@
 import { createSignal, For, onSettled } from "solid-js";
 import { getKey, KEYS } from "../../libs/keyCodes";
 import { createVirtualList } from "../../libs/virtualList";
+import { speakDebounced } from "../../libs/tts";
+import { createEffect } from "solid-js";
 import ChildBanner from "./ChildBanner";
 import SquareBanner from "./SquareBanner";
 
@@ -14,7 +16,7 @@ export default function Banner(params: BannerParams) {
     let parentRef: HTMLDivElement | undefined;
     const [parentSize, setParentSize] = createSignal(0);
     const itemSize = () => parentSize() / 5;
-    const { list, isFocused } = createVirtualList({
+    const { list, isFocused, focusedIndex } = createVirtualList({
         focused: () => params.focused,
         parentSize,
         sizeOfItem: () => itemSize(),
@@ -28,6 +30,13 @@ export default function Banner(params: BannerParams) {
         fixedFocus: false,
         totalItems: 5,
     });
+
+    createEffect(
+        () => params.focused ? `Banner, item ${focusedIndex()}` : undefined,
+        (text) => {
+            if (text !== undefined) speakDebounced([text]);
+        }
+    );
 
     const getIsFocused = (index: number) => params.focused && isFocused(index);
 
