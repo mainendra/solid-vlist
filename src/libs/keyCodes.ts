@@ -6,6 +6,7 @@ export enum KEYS {
     M,
     A,
     SELECT,
+    BACK,
 };
 
 const KeyCodes: {[key: string]: KEYS} = {
@@ -23,6 +24,9 @@ const KeyCodes: {[key: string]: KEYS} = {
     "KEYCODE_DPAD_DOWN": KEYS.DOWN,
     "KEYCODE_DPAD_LEFT": KEYS.LEFT,
     "KEYCODE_DPAD_RIGHT": KEYS.RIGHT,
+    "Escape": KEYS.BACK,
+    "Backspace": KEYS.BACK,
+    "KEYCODE_BACK": KEYS.BACK,
     "KeyM": KEYS.M,
     "KeyA": KEYS.A,
 };

@@ -20,6 +20,7 @@
     "vite": "^8.3.3"
   },
   "dependencies": {
+    "@solidjs/router": "^2.0.1",
     "@solidjs/web": "^2.0.1",
     "solid-js": "^2.0.1"
   }

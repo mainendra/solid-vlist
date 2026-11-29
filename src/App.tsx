@@ -1,4 +1,5 @@
 import { Component, createEffect, createSignal, For, onSettled, Show } from 'solid-js';
+import { useLocation, useNavigate } from '@solidjs/router';
 import Banner from './components/Banner';
 import Swimlane from './components/Swimlane';
 import { getKey, KEYS } from './libs/keyCodes';
@@ -15,7 +16,12 @@ const App: Component = () => {
     const [keyCode, setKeyCode] = createSignal<string>('');
     // Key currently being held; its repeat keydowns must not overwrite the "Hold" message.
     let heldCode = '';
-    const { list, listSizePixel, startPosition, isFocused } = createVirtualList({
+    // Home stays mounted under other routes so focus position survives going back.
+    const location = useLocation();
+    const navigate = useNavigate();
+    const onHome = () => location.pathname === '/';
+    const { list, listSizePixel, startPosition, isFocused, focusedIndex } = createVirtualList({
+        focused: onHome,
         parentSize,
         sizeOfItem: (index) => index % 5 === 0 ? 300 : 150,
         overscan: 5,
@@ -29,6 +35,9 @@ const App: Component = () => {
                 return true;
             } else if (getKey(event) === KEYS.A) {
                 setShowAll(showAll => !showAll);
+                return true;
+            } else if (getKey(event) === KEYS.SELECT) {
+                navigate(`/item/${focusedIndex()}`);
                 return true;
             } else if (event.code !== heldCode) {
                 setKeyCode(event.code);

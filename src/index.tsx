@@ -2,6 +2,6 @@
 import { render } from '@solidjs/web';
 
 import './index.css';
-import App from './App';
+import { Root } from './router';
 
-render(() => <App />, document.getElementById('root') as HTMLElement);
+render(() => <Root />, document.getElementById('root') as HTMLElement);
