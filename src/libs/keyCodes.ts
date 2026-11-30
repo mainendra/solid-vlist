@@ -25,6 +25,7 @@ const KeyCodes: {[key: string]: KEYS} = {
     "KEYCODE_DPAD_DOWN": KEYS.DOWN,
     "KEYCODE_DPAD_LEFT": KEYS.LEFT,
     "KEYCODE_DPAD_RIGHT": KEYS.RIGHT,
+    "KEYCODE_DPAD_CENTER": KEYS.SELECT,
     "Escape": KEYS.BACK,
     "Backspace": KEYS.BACK,
     "KEYCODE_BACK": KEYS.BACK,

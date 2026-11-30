@@ -11,7 +11,7 @@ const Detail = () => {
     createKeyNav({
         onKeyDown: (event) => {
             const key = getKey(event);
-            if (key === KEYS.BACK || event.code === "Enter") {
+            if (key === KEYS.BACK || key === KEYS.SELECT) {
                 navigate(-1);
                 return true;
             }
